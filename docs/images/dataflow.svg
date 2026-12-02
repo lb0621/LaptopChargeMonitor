@@ -1,0 +1,95 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="980" height="586" viewBox="0 0 980 586" role="img" aria-label="ChargeMonitor 数据流与校准回路">
+  <defs>
+    <marker id="ar2" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto">
+      <path d="M0,0 L6,3 L0,6 z" fill="#9AA3AF"/>
+    </marker>
+    <marker id="ar3" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto">
+      <path d="M0,0 L6,3 L0,6 z" fill="#C08329"/>
+    </marker>
+    <style>
+      .t    { font-family: "Segoe UI", "Microsoft YaHei", "PingFang SC", sans-serif; }
+      .mono { font-family: "Cascadia Mono", Consolas, "Courier New", monospace; }
+      .name { font-size: 12.5px; font-weight: 600; fill: #1F2328; }
+      .sub  { font-size: 10.5px; fill: #6B7280; }
+      .tiny { font-size: 11px; fill: #8A919C; }
+    </style>
+  </defs>
+
+  <rect x="0" y="0" width="980" height="586" rx="14" fill="#FBFBFC"/>
+
+  <text class="t" x="32" y="40" font-size="21" font-weight="700" fill="#14181D">数据如何变成读数</text>
+  <text class="t" x="32" y="62" font-size="12.5" fill="#6B7280">四路原始信号 → 一次估算 —— 除电池功率外，其余硬件都不直接提供「整机输入功率」。</text>
+
+  <!-- 四路信号源 -->
+  <rect x="52" y="90" width="210" height="74" rx="9" fill="#FFFFFF" stroke="#D9DDE4"/>
+  <text class="t name" x="66" y="112">电池驱动</text>
+  <text class="t mono" x="66" y="130" font-size="10" fill="#4B5563">IOCTL_BATTERY_QUERY_STATUS</text>
+  <text class="t sub" x="66" y="148">电压 · 电流 · 放电速率 W</text>
+
+  <rect x="286" y="90" width="210" height="74" rx="9" fill="#FFFFFF" stroke="#D9DDE4"/>
+  <text class="t name" x="300" y="112">PDH 计数器</text>
+  <text class="t mono" x="300" y="130" font-size="10" fill="#4B5563">Power Meter(_Total)\Power</text>
+  <text class="t sub" x="300" y="148">CPU 封装功耗 W（RAPL）</text>
+
+  <rect x="520" y="90" width="210" height="74" rx="9" fill="#FFFFFF" stroke="#D9DDE4"/>
+  <text class="t name" x="534" y="112">电源状态</text>
+  <text class="t mono" x="534" y="130" font-size="10" fill="#4B5563">GetSystemPowerStatus</text>
+  <text class="t sub" x="534" y="148">交流在否 · 电量百分比</text>
+
+  <rect x="754" y="90" width="210" height="74" rx="9" fill="#FFFFFF" stroke="#D9DDE4"/>
+  <text class="t name" x="768" y="112">亮度传感器</text>
+  <text class="t mono" x="768" y="130" font-size="10" fill="#4B5563">DDC/CI VCP 0x10</text>
+  <text class="t sub" x="768" y="148">屏幕亮度 %（部分机型不可读）</text>
+
+  <!-- 汇流 -->
+  <g stroke="#C3C9D2" stroke-width="1.3" fill="none">
+    <path d="M157,164 L157,192"/>
+    <path d="M391,164 L391,192"/>
+    <path d="M625,164 L625,192"/>
+    <path d="M859,164 L859,192"/>
+    <path d="M157,192 L859,192"/>
+  </g>
+  <line x1="490" y1="192" x2="490" y2="214" stroke="#9AA3AF" stroke-width="1.4" marker-end="url(#ar2)"/>
+
+  <!-- 估算 -->
+  <rect x="100" y="216" width="780" height="100" rx="12" fill="#FFFDF7" stroke="#D8BE8A" stroke-width="1.5"/>
+  <text class="t" x="122" y="244" font-size="13" font-weight="700" fill="#1F2328">PowerPipeline · 估算与平滑</text>
+  <text class="t mono" x="122" y="271" font-size="12.5" fill="#7A4F13">P_in = baseline + k_cpu·P_cpu + k_bl·亮度% + k_chg·P_charge</text>
+  <text class="t sub" x="122" y="295">充电项单独慢平滑 0.18 → 总量 EMA 0.5 → 保留 0.1 W；AC 状态两帧去抖，≤3 点缺口补齐</text>
+
+  <line x1="490" y1="316" x2="490" y2="340" stroke="#9AA3AF" stroke-width="1.4" marker-end="url(#ar2)"/>
+  <path d="M157,340 L859,340" stroke="#C3C9D2" stroke-width="1.3"/>
+
+  <!-- 输出 -->
+  <g stroke="#C3C9D2" stroke-width="1.3" fill="none">
+    <path d="M157,340 L157,362"/>
+    <path d="M391,340 L391,362"/>
+    <path d="M625,340 L625,362"/>
+    <path d="M859,340 L859,362"/>
+  </g>
+
+  <rect x="52" y="364" width="210" height="62" rx="9" fill="#FFFFFF" stroke="#D9DDE4"/>
+  <text class="t name" x="66" y="386">主窗口</text>
+  <text class="t sub" x="66" y="404">三张卡片 + 60 秒趋势图</text>
+
+  <rect x="286" y="364" width="210" height="62" rx="9" fill="#FFFFFF" stroke="#D9DDE4"/>
+  <text class="t name" x="300" y="386">托盘图标</text>
+  <text class="t sub" x="300" y="404">实时功率数字，随充放电变色</text>
+
+  <rect x="520" y="364" width="210" height="62" rx="9" fill="#FFFFFF" stroke="#D9DDE4"/>
+  <text class="t name" x="534" y="386">迷你条</text>
+  <text class="t sub" x="534" y="404">右下角吸附，四种样式</text>
+
+  <rect x="754" y="364" width="210" height="62" rx="9" fill="#FFFFFF" stroke="#D9DDE4"/>
+  <text class="t name" x="768" y="386">CSV 记录</text>
+  <text class="t sub" x="768" y="404">充放电记录_起_止.csv</text>
+
+  <!-- 校准回路 -->
+  <path d="M52,486 L24,486 L24,266 L100,266" stroke="#C08329" stroke-width="1.4" stroke-dasharray="5 4" fill="none" marker-end="url(#ar3)"/>
+
+  <rect x="52" y="446" width="876" height="96" rx="12" fill="#F5F6F8" stroke="#E6E8EC"/>
+  <text class="t name" x="70" y="470">校准回路 · 把估算贴近真值（解出的系数回写 PowerPipeline，下一次采样立即生效）</text>
+  <text class="t sub" x="70" y="491">路线 A（推荐，四参数）：用带功率显示的充电器读 3~5 个负载档位的真值 → 最小二乘回归 baseline / k_cpu / k_bl / k_chg。</text>
+  <text class="t sub" x="70" y="509">路线 B（无需硬件）：拔掉适配器放电，软件自动跑「静置 + 中载」两档 → 由电池 Rate 反解直流基线与 CPU 系数，再按 η≈0.90 换算到适配器侧。</text>
+  <text class="t sub" x="70" y="527">两条路线共用同一套系数模型，切换后立即生效；电阻残差 RMS 会显示在界面上，用来判断这次校准可不可信。</text>
+</svg>

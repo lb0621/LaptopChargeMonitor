@@ -1,0 +1,241 @@
+<Window x:Class="ChargeMonitor.App.CalibrationWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Title="功率校准" Height="648" Width="600"
+        Background="{StaticResource BgBrush}"
+        WindowStartupLocation="CenterOwner"
+        ResizeMode="NoResize" ShowInTaskbar="False"
+        UseLayoutRounding="True" SnapsToDevicePixels="True">
+
+    <Window.Resources>
+        <Style x:Key="DarkTextBox" TargetType="{x:Type TextBox}">
+            <Setter Property="Background" Value="#14141A" />
+            <Setter Property="Foreground" Value="{StaticResource TextBrush}" />
+            <Setter Property="CaretBrush" Value="{StaticResource AmberBrush}" />
+            <Setter Property="BorderBrush" Value="{StaticResource BorderBrush}" />
+            <Setter Property="BorderThickness" Value="1" />
+            <Setter Property="FontFamily" Value="Consolas, Microsoft YaHei UI" />
+            <Setter Property="FontSize" Value="15" />
+            <Setter Property="Padding" Value="8,4" />
+            <Setter Property="VerticalContentAlignment" Value="Center" />
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="{x:Type TextBox}">
+                        <Border x:Name="Bd" CornerRadius="7" Background="{TemplateBinding Background}"
+                                BorderBrush="{TemplateBinding BorderBrush}"
+                                BorderThickness="{TemplateBinding BorderThickness}">
+                            <ScrollViewer x:Name="PART_ContentHost" Margin="{TemplateBinding Padding}" />
+                        </Border>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsKeyboardFocused" Value="True">
+                                <Setter TargetName="Bd" Property="BorderBrush" Value="{StaticResource AmberBrush}" />
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+    </Window.Resources>
+
+    <Grid Margin="20,16,20,16">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="*" />
+            <RowDefinition Height="Auto" />
+        </Grid.RowDefinitions>
+
+        <!-- 标题 -->
+        <Grid Grid.Row="0">
+            <StackPanel>
+                <TextBlock Text="功率校准" FontSize="16" FontWeight="Medium" />
+                <TextBlock x:Name="SubtitleText" Text="用带功率显示的充电器读数，标定这台机器的估算系数"
+                           FontSize="11" Foreground="{StaticResource MutedBrush}" Margin="0,3,0,0" />
+            </StackPanel>
+
+            <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" VerticalAlignment="Top">
+                <ToggleButton x:Name="ModeCharger" Content="充电器标定" IsChecked="True"
+                              Style="{StaticResource SegmentButton}" Padding="10,4" Click="OnModeClick" />
+                <ToggleButton x:Name="ModeBattery" Content="电池自校准"
+                              Style="{StaticResource SegmentButton}" Padding="10,4" Margin="4,0,0,0"
+                              Click="OnModeClick"
+                              ToolTip="拔掉适配器，靠电池放电的准确读数标定直流模型，不需要充电器" />
+            </StackPanel>
+        </Grid>
+
+        <!-- 步骤 -->
+        <Border Grid.Row="1" Style="{StaticResource Card}" Margin="0,12,0,0" Padding="14,10">
+            <StackPanel>
+                <StackPanel x:Name="ChargerSteps">
+                    <TextBlock FontSize="11" Foreground="{StaticResource SubTextBrush}"
+                               Text="1  亮度调到平时常用的位置后不要再动；这台机器亮度读不到，换亮度会偏几瓦" />
+                    <TextBlock FontSize="11" Foreground="{StaticResource SubTextBrush}" Margin="0,4,0,0"
+                               Text="2  选一个负载档位，软件会自己把 CPU 压在这个水平；等右侧显示「可以采集」" />
+                    <TextBlock FontSize="11" Foreground="{StaticResource SubTextBrush}" Margin="0,4,0,0"
+                               Text="3  读充电器屏幕上的输出功率，填进输入框点「采集」；换档位重复一次，再求解" />
+                </StackPanel>
+
+                <StackPanel x:Name="BatterySteps" Visibility="Collapsed">
+                    <TextBlock FontSize="11" Foreground="{StaticResource SubTextBrush}"
+                               Text="1  拔掉适配器，只靠电池供电；关掉浏览器、聊天工具等吃 CPU 的程序" />
+                    <TextBlock FontSize="11" Foreground="{StaticResource SubTextBrush}" Margin="0,4,0,0"
+                               Text="2  点「开始自校准」，软件自动跑 静置 → 中载 两个档位，全程约 50 秒" />
+                    <TextBlock FontSize="11" Foreground="{StaticResource SubTextBrush}" Margin="0,4,0,0"
+                               Text="3  结束时用电池放电真值解出基线与 CPU 系数，不需要充电器读数" />
+                </StackPanel>
+            </StackPanel>
+        </Border>
+
+        <!-- 实时读数 -->
+        <Grid Grid.Row="2" Margin="0,10,0,0">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="*" />
+                <ColumnDefinition Width="8" />
+                <ColumnDefinition Width="*" />
+                <ColumnDefinition Width="8" />
+                <ColumnDefinition Width="*" />
+                <ColumnDefinition Width="8" />
+                <ColumnDefinition Width="*" />
+            </Grid.ColumnDefinitions>
+
+            <Border Grid.Column="0" Style="{StaticResource Card}" Padding="12,8">
+                <StackPanel>
+                    <TextBlock Text="CPU 封装" FontSize="10" Foreground="{StaticResource MutedBrush}" />
+                    <TextBlock x:Name="LiveCpu" Text="—" FontSize="16" Margin="0,2,0,0" />
+                </StackPanel>
+            </Border>
+            <Border Grid.Column="2" Style="{StaticResource Card}" Padding="12,8">
+                <StackPanel>
+                    <TextBlock Text="屏幕亮度" FontSize="10" Foreground="{StaticResource MutedBrush}" />
+                    <TextBlock x:Name="LiveBrightness" Text="—" FontSize="16" Margin="0,2,0,0" />
+                </StackPanel>
+            </Border>
+            <Border Grid.Column="4" Style="{StaticResource Card}" Padding="12,8">
+                <StackPanel>
+                    <TextBlock Text="电池" FontSize="10" Foreground="{StaticResource MutedBrush}" />
+                    <TextBlock x:Name="LiveBattery" Text="—" FontSize="16" Margin="0,2,0,0" />
+                </StackPanel>
+            </Border>
+            <Border Grid.Column="6" Style="{StaticResource Card}" Padding="12,8">
+                <StackPanel>
+                    <TextBlock x:Name="EstimateCaption" Text="当前估算" FontSize="10"
+                               Foreground="{StaticResource MutedBrush}" />
+                    <TextBlock x:Name="LiveEstimate" Text="—" FontSize="16" Margin="0,2,0,0"
+                               Foreground="{StaticResource AmberBrush}" />
+                </StackPanel>
+            </Border>
+        </Grid>
+
+        <!-- 稳定负载（充电器标定） -->
+        <Border x:Name="LoadCard" Grid.Row="3" Style="{StaticResource Card}" Margin="0,10,0,0" Padding="14,7">
+            <Grid>
+                <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                    <TextBlock Text="稳定负载" FontSize="12" VerticalAlignment="Center"
+                               Foreground="{StaticResource SubTextBrush}" Margin="0,0,10,0" />
+                    <ToggleButton x:Name="LoadIdle" Content="静置" Tag="0" IsChecked="True"
+                                  Style="{StaticResource SegmentButton}" Padding="10,4" Click="OnLoadClick" />
+                    <ToggleButton x:Name="LoadLight" Content="30%" Tag="30"
+                                  Style="{StaticResource SegmentButton}" Padding="10,4" Margin="4,0,0,0"
+                                  Click="OnLoadClick" />
+                    <ToggleButton x:Name="LoadMid" Content="60%" Tag="60"
+                                  Style="{StaticResource SegmentButton}" Padding="10,4" Margin="4,0,0,0"
+                                  Click="OnLoadClick" />
+                    <ToggleButton x:Name="LoadHigh" Content="85%" Tag="85"
+                                  Style="{StaticResource SegmentButton}" Padding="10,4" Margin="4,0,0,0"
+                                  Click="OnLoadClick" />
+                </StackPanel>
+
+                <TextBlock x:Name="StableText" Text="等读数稳定…" HorizontalAlignment="Right"
+                           VerticalAlignment="Center" FontSize="11"
+                           Foreground="{StaticResource MutedBrush}" />
+            </Grid>
+        </Border>
+
+        <!-- 自动跑负载（电池自校准） -->
+        <Border x:Name="AutoCard" Grid.Row="3" Style="{StaticResource Card}" Margin="0,10,0,0"
+                Padding="14,7" Visibility="Collapsed">
+            <Grid>
+                <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                    <Button x:Name="AutoStartButton" Content="开始自校准" Style="{StaticResource FlatButton}"
+                            Padding="14,4" Click="OnAutoCalibrateClick" />
+                    <Button x:Name="AutoCancelButton" Content="停止" Style="{StaticResource FlatButton}"
+                            Padding="12,4" Margin="6,0,0,0" Visibility="Collapsed"
+                            Click="OnAutoCancelClick" />
+                </StackPanel>
+
+                <TextBlock x:Name="AutoStatusText" Text="准备好后点「开始自校准」" HorizontalAlignment="Right"
+                           VerticalAlignment="Center" FontSize="11"
+                           Foreground="{StaticResource MutedBrush}" />
+            </Grid>
+        </Border>
+
+        <!-- 采集 -->
+        <Grid x:Name="CaptureRow" Grid.Row="4" Margin="0,10,0,0">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="Auto" />
+                <ColumnDefinition Width="*" />
+                <ColumnDefinition Width="Auto" />
+                <ColumnDefinition Width="Auto" />
+            </Grid.ColumnDefinitions>
+
+            <TextBlock Grid.Column="0" Text="充电器读数" VerticalAlignment="Center"
+                       FontSize="12" Foreground="{StaticResource SubTextBrush}" Margin="0,0,10,0" />
+            <TextBox x:Name="TrueWattsBox" Grid.Column="1" Style="{StaticResource DarkTextBox}"
+                     KeyDown="OnTrueWattsKeyDown" />
+            <TextBlock Grid.Column="1" Text="W" FontSize="12" VerticalAlignment="Center"
+                       HorizontalAlignment="Right" Margin="0,0,10,0" IsHitTestVisible="False"
+                       Foreground="{StaticResource MutedBrush}" />
+            <Button Grid.Column="2" Content="采集" Style="{StaticResource FlatButton}"
+                    Margin="8,0,0,0" Click="OnCaptureClick" />
+            <Button Grid.Column="3" Content="清空样本" Style="{StaticResource FlatButton}"
+                    Margin="8,0,0,0" Click="OnClearClick" />
+        </Grid>
+
+        <!-- 样本 -->
+        <Border Grid.Row="5" Style="{StaticResource Card}" Margin="0,10,0,0" Padding="14,10">
+            <Grid>
+                <Grid.RowDefinitions>
+                    <RowDefinition Height="Auto" />
+                    <RowDefinition Height="*" />
+                </Grid.RowDefinitions>
+
+                <Grid>
+                    <TextBlock x:Name="SampleCaption" Text="采集样本" Style="{StaticResource Caption}" />
+                    <TextBlock x:Name="SampleCountText" Text="0 个" HorizontalAlignment="Right"
+                               FontSize="11" Foreground="{StaticResource MutedBrush}" />
+                </Grid>
+
+                <ScrollViewer Grid.Row="1" Margin="0,8,0,0" VerticalScrollBarVisibility="Auto">
+                    <StackPanel>
+                        <TextBlock x:Name="EmptyHint" FontSize="11" Foreground="{StaticResource MutedBrush}"
+                                   Text="还没有样本。建议采 2~3 个不同负载下的点。" />
+                        <StackPanel x:Name="SampleRows" />
+                        <StackPanel x:Name="BatteryPoints" Visibility="Collapsed" />
+                    </StackPanel>
+                </ScrollViewer>
+            </Grid>
+        </Border>
+
+        <!-- 结果与操作 -->
+        <Grid Grid.Row="6" Margin="0,10,0,0">
+            <Grid.RowDefinitions>
+                <RowDefinition Height="Auto" />
+                <RowDefinition Height="Auto" />
+            </Grid.RowDefinitions>
+
+            <TextBlock x:Name="ResultText" FontSize="11" Foreground="{StaticResource MutedBrush}"
+                       TextWrapping="Wrap" Text="未校准：按默认系数估算，误差通常在 20%~30%。" />
+
+            <StackPanel Grid.Row="1" Orientation="Horizontal" HorizontalAlignment="Right" Margin="0,10,0,0">
+                <Button Content="恢复默认" Style="{StaticResource FlatButton}" Click="OnResetClick" />
+                <Button Content="求解并应用" Style="{StaticResource FlatButton}" Margin="8,0,0,0"
+                        Click="OnApplyClick" />
+                <Button Content="关闭" Style="{StaticResource FlatButton}" Margin="8,0,0,0"
+                        Click="OnCloseClick" />
+            </StackPanel>
+        </Grid>
+    </Grid>
+</Window>

@@ -1,0 +1,175 @@
+<Window x:Class="ChargeMonitor.App.MainWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Title="笔记本充电监控"
+        Icon="pack://application:,,,/Assets/app.ico"
+        Height="560" Width="800"
+        MinHeight="500" MinWidth="720"
+        Background="{StaticResource BgBrush}"
+        WindowStartupLocation="CenterScreen"
+        UseLayoutRounding="True"
+        SnapsToDevicePixels="True"
+        TextOptions.TextFormattingMode="Ideal">
+
+    <Grid>
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="*" />
+            <RowDefinition Height="Auto" />
+        </Grid.RowDefinitions>
+
+        <!-- 顶栏 -->
+        <Grid Grid.Row="0" Margin="20,16,20,0">
+            <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                <Border Width="30" Height="30" CornerRadius="9" Background="#1E1E26"
+                        BorderBrush="#3E3E4B" BorderThickness="1">
+                    <Canvas Width="18" Height="14" HorizontalAlignment="Center" VerticalAlignment="Center">
+                        <Polyline Points="0,7 5,7 8,1 11,13 14,4 18,6"
+                                  Stroke="{StaticResource AmberBrush}" StrokeThickness="1.9"
+                                  StrokeLineJoin="Round" StrokeStartLineCap="Round"
+                                  StrokeEndLineCap="Round" />
+                    </Canvas>
+                </Border>
+                <StackPanel Margin="10,0,0,0" VerticalAlignment="Center">
+                    <TextBlock Text="笔记本充电监控" FontSize="15" FontWeight="Medium" />
+                    <TextBlock x:Name="SubTitleText" Text="正在读取硬件…" FontSize="11"
+                               Foreground="{StaticResource MutedBrush}" Margin="0,1,0,0" />
+                </StackPanel>
+            </StackPanel>
+
+            <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" VerticalAlignment="Center">
+                <Border CornerRadius="8" Background="{StaticResource CardBrush}"
+                        BorderBrush="{StaticResource BorderBrush}" BorderThickness="1" Padding="3">
+                    <StackPanel Orientation="Horizontal">
+                        <ToggleButton x:Name="PowerModeButton" Content="功率" Tag="Power"
+                                      Style="{StaticResource SegmentButton}" IsChecked="True"
+                                      Click="OnModeClick"
+                                      ToolTip="以功率显示：适配器输入功率与电池充放电功率" />
+                        <ToggleButton x:Name="ElectricalModeButton" Content="电压电流" Tag="Electrical"
+                                      Style="{StaticResource SegmentButton}" Click="OnModeClick"
+                                      ToolTip="以电压、电流显示：数值直接取自电池驱动，电流由功率与电压推算" />
+                    </StackPanel>
+                </Border>
+                <Button x:Name="MiniBarButton" Content="迷你条" Style="{StaticResource FlatButton}"
+                        Margin="10,0,0,0" Click="OnMiniBarClick"
+                        ToolTip="设置最小化后显示在任务栏右下角的小条：是否显示、显示哪些数据" />
+                <Button x:Name="RefreshButton" Content="刷新 1 秒" Style="{StaticResource FlatButton}"
+                        Margin="8,0,0,0" Click="OnRefreshClick"
+                        ToolTip="点击选择采样间隔（0.5 / 1 / 2 / 5 / 10 秒），间隔越短曲线越细" />
+                <Button x:Name="RecordButton" Content="记录" Style="{StaticResource FlatButton}"
+                        Margin="8,0,0,0" Click="OnRecordClick"
+                        ToolTip="开始记录采样数据，停止后可用「导出」保存这段记录" />
+                <Button Content="导出" Style="{StaticResource FlatButton}"
+                        Margin="8,0,0,0" Click="OnExportClick"
+                        ToolTip="把「记录」期间的采样导出为 CSV 文件" />
+                <Button Content="校准" Style="{StaticResource FlatButton}"
+                        Margin="8,0,0,0" Click="OnCalibrateClick"
+                        ToolTip="用带功率显示的充电器读数，标定适配器输入的估算系数" />
+            </StackPanel>
+        </Grid>
+
+        <!-- 三张主指标卡 -->
+        <Grid Grid.Row="1" Margin="20,16,20,0">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="*" />
+                <ColumnDefinition Width="12" />
+                <ColumnDefinition Width="*" />
+                <ColumnDefinition Width="12" />
+                <ColumnDefinition Width="*" />
+            </Grid.ColumnDefinitions>
+
+            <Border Grid.Column="0" Style="{StaticResource Card}">
+                <StackPanel>
+                    <TextBlock x:Name="Card1Label" Text="适配器输入" Style="{StaticResource Caption}" />
+                    <StackPanel Orientation="Horizontal" Margin="0,6,0,0">
+                        <TextBlock x:Name="Card1Value" Text="—" FontSize="30" FontWeight="Medium" />
+                        <TextBlock x:Name="Card1Unit" Text=" W" FontSize="13" VerticalAlignment="Bottom"
+                                   Margin="3,0,0,5" Foreground="{StaticResource SubTextBrush}" />
+                    </StackPanel>
+                    <TextBlock x:Name="Card1Sub" Text="—" FontSize="11" Margin="0,4,0,0"
+                               Foreground="{StaticResource MutedBrush}" TextTrimming="CharacterEllipsis" />
+                </StackPanel>
+            </Border>
+
+            <Border Grid.Column="2" Style="{StaticResource Card}">
+                <StackPanel>
+                    <TextBlock x:Name="Card2Label" Text="电池充放电" Style="{StaticResource Caption}" />
+                    <StackPanel Orientation="Horizontal" Margin="0,6,0,0">
+                        <TextBlock x:Name="Card2Value" Text="—" FontSize="30" FontWeight="Medium" />
+                        <TextBlock x:Name="Card2Unit" Text=" W" FontSize="13" VerticalAlignment="Bottom"
+                                   Margin="3,0,0,5" Foreground="{StaticResource SubTextBrush}" />
+                    </StackPanel>
+                    <TextBlock x:Name="Card2Sub" Text="—" FontSize="11" Margin="0,4,0,0"
+                               Foreground="{StaticResource MutedBrush}" TextTrimming="CharacterEllipsis" />
+                </StackPanel>
+            </Border>
+
+            <Border Grid.Column="4" Style="{StaticResource Card}">
+                <StackPanel>
+                    <TextBlock x:Name="Card3Label" Text="电量" Style="{StaticResource Caption}" />
+                    <StackPanel Orientation="Horizontal" Margin="0,6,0,0">
+                        <TextBlock x:Name="Card3Value" Text="—" FontSize="30" FontWeight="Medium" />
+                        <TextBlock x:Name="Card3Unit" Text=" %" FontSize="13" VerticalAlignment="Bottom"
+                                   Margin="3,0,0,5" Foreground="{StaticResource SubTextBrush}" />
+                    </StackPanel>
+                    <TextBlock x:Name="Card3Sub" Text="—" FontSize="11" Margin="0,4,0,0"
+                               Foreground="{StaticResource MutedBrush}" TextTrimming="CharacterEllipsis" />
+                </StackPanel>
+            </Border>
+        </Grid>
+
+        <!-- 趋势 -->
+        <Border Grid.Row="2" Style="{StaticResource Card}" Margin="20,12,20,0" Padding="16,10">
+            <Grid>
+                <Grid.RowDefinitions>
+                    <RowDefinition Height="Auto" />
+                    <RowDefinition Height="*" />
+                </Grid.RowDefinitions>
+
+                <Grid>
+                    <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                        <TextBlock x:Name="TrendTitle" Text="功率趋势" Style="{StaticResource Caption}"
+                                   VerticalAlignment="Center" />
+                        <TextBlock x:Name="TrendHint" Text="" Margin="9,0,0,0" FontSize="11"
+                                   VerticalAlignment="Center"
+                                   Foreground="{StaticResource MutedBrush}" />
+                    </StackPanel>
+
+                    <StackPanel x:Name="SeriesPanel" Orientation="Horizontal" HorizontalAlignment="Right"
+                                VerticalAlignment="Center">
+                        <ToggleButton x:Name="SeriesAdapter" Tag="Adapter" Style="{StaticResource ChipButton}"
+                                      IsChecked="True" Click="OnSeriesClick"
+                                      ToolTip="在趋势图里显示适配器输入功率曲线（橙色）">
+                            <StackPanel Orientation="Horizontal">
+                                <Rectangle Width="6" Height="6" RadiusX="3" RadiusY="3"
+                                           Fill="{StaticResource AmberBrush}" VerticalAlignment="Center" />
+                                <TextBlock Text="适配器" Margin="5,0,0,0" FontSize="11" />
+                            </StackPanel>
+                        </ToggleButton>
+                        <ToggleButton x:Name="SeriesBattery" Tag="Battery" Style="{StaticResource ChipButton}"
+                                      IsChecked="True" Margin="4,0,0,0" Click="OnSeriesClick"
+                                      ToolTip="在趋势图里显示电池功率曲线（红色充电 / 绿色放电）">
+                            <StackPanel Orientation="Horizontal">
+                                <Rectangle Width="6" Height="6" RadiusX="3" RadiusY="3"
+                                           Fill="{StaticResource TealBrush}" VerticalAlignment="Center" />
+                                <TextBlock Text="电池" Margin="5,0,0,0" FontSize="11" />
+                            </StackPanel>
+                        </ToggleButton>
+                    </StackPanel>
+                </Grid>
+
+                <Canvas x:Name="TrendCanvas" Grid.Row="1" Margin="0,6,0,0"
+                        ClipToBounds="True" SizeChanged="OnTrendSizeChanged" />
+            </Grid>
+        </Border>
+
+        <!-- 状态栏 -->
+        <Grid Grid.Row="3" Margin="20,10,20,14">
+            <TextBlock x:Name="StatusText" Text="初始化…" FontSize="11"
+                       Foreground="{StaticResource MutedBrush}" TextTrimming="CharacterEllipsis" />
+            <TextBlock x:Name="CostText" HorizontalAlignment="Right" FontSize="11"
+                       Foreground="{StaticResource MutedBrush}" />
+        </Grid>
+    </Grid>
+</Window>

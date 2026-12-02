@@ -1,0 +1,17 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <TargetFramework>net8.0-windows</TargetFramework>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <LangVersion>latest</LangVersion>
+    <AssemblyName>ChargeMonitor.Sources</AssemblyName>
+    <RootNamespace>ChargeMonitor.Sources</RootNamespace>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\ChargeMonitor.Core\ChargeMonitor.Core.csproj" />
+    <ProjectReference Include="..\ChargeMonitor.Interop\ChargeMonitor.Interop.csproj" />
+  </ItemGroup>
+
+</Project>

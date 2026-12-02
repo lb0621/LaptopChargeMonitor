@@ -1,0 +1,26 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <OutputType>WinExe</OutputType>
+    <TargetFramework>net8.0-windows</TargetFramework>
+    <UseWPF>true</UseWPF>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <LangVersion>latest</LangVersion>
+    <AssemblyName>ChargeMonitor</AssemblyName>
+    <RootNamespace>ChargeMonitor.App</RootNamespace>
+    <ApplicationHighDpiMode>PerMonitorV2</ApplicationHighDpiMode>
+    <ApplicationIcon>Assets\app.ico</ApplicationIcon>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <Resource Include="Assets\app.ico" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\ChargeMonitor.Core\ChargeMonitor.Core.csproj" />
+    <ProjectReference Include="..\ChargeMonitor.Interop\ChargeMonitor.Interop.csproj" />
+    <ProjectReference Include="..\ChargeMonitor.Sources\ChargeMonitor.Sources.csproj" />
+  </ItemGroup>
+
+</Project>

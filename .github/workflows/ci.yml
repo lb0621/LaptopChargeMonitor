@@ -1,0 +1,52 @@
+name: build
+
+on:
+  push:
+    branches: [main]
+    tags: ["v*"]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: "8.0.x"
+
+      - name: Build
+        run: dotnet build src/ChargeMonitor.App/ChargeMonitor.App.csproj -c Release
+
+  release:
+    if: startsWith(github.ref, 'refs/tags/v')
+    needs: build
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: "8.0.x"
+
+      # Portable build: no .NET runtime needed on the target machine
+      - name: Publish self-contained
+        run: >
+          dotnet publish src/ChargeMonitor.App/ChargeMonitor.App.csproj
+          -c Release -r win-x64 --self-contained true
+          -p:PublishSingleFile=true
+          -p:IncludeNativeLibrariesForSelfExtract=true
+          -o out
+
+      - name: Package
+        run: Compress-Archive -Path out/ChargeMonitor.exe -DestinationPath ChargeMonitor-win-x64.zip
+
+      - uses: softprops/action-gh-release@v2
+        with:
+          files: ChargeMonitor-win-x64.zip
+          generate_release_notes: true

@@ -1,0 +1,190 @@
+<Window x:Class="ChargeMonitor.App.MiniBarSettingsWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Title="迷你条设置"
+        Icon="pack://application:,,,/Assets/app.ico"
+        Width="628" Height="470"
+        ResizeMode="NoResize"
+        WindowStartupLocation="CenterOwner"
+        Background="{StaticResource BgBrush}"
+        UseLayoutRounding="True"
+        SnapsToDevicePixels="True"
+        TextOptions.TextFormattingMode="Ideal">
+
+    <Window.Resources>
+        <Style x:Key="PickCard" TargetType="{x:Type Border}">
+            <Setter Property="Background" Value="{StaticResource CardBrush}" />
+            <Setter Property="BorderBrush" Value="{StaticResource BorderBrush}" />
+            <Setter Property="BorderThickness" Value="1" />
+            <Setter Property="CornerRadius" Value="10" />
+            <Setter Property="Padding" Value="14,10" />
+            <Setter Property="Cursor" Value="Hand" />
+        </Style>
+    </Window.Resources>
+
+    <ScrollViewer VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
+    <Grid Margin="20,16,20,16">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="*" />
+            <RowDefinition Height="Auto" />
+        </Grid.RowDefinitions>
+
+        <!-- 显示开关 -->
+        <Border Grid.Row="0" Style="{StaticResource Card}" Padding="16,12">
+            <Grid>
+                <StackPanel VerticalAlignment="Center">
+                    <TextBlock Text="显示迷你条" FontSize="13" FontWeight="Medium" />
+                    <TextBlock x:Name="SwitchHint" Text="主窗口最小化或关闭后，在任务栏右下角显示这个小条"
+                               FontSize="11" Margin="0,3,0,0" Foreground="{StaticResource MutedBrush}" />
+                </StackPanel>
+
+                <ToggleButton x:Name="ShowToggle" Content="已开启" HorizontalAlignment="Right"
+                              VerticalAlignment="Center" Style="{StaticResource SegmentButton}"
+                              Padding="16,6" Click="OnShowToggle"
+                              ToolTip="关闭后最小化只保留托盘图标，不再显示这个悬浮小条" />
+            </Grid>
+        </Border>
+
+        <TextBlock Grid.Row="1" Text="样式（点击预览即生效）" Style="{StaticResource Caption}"
+                   Margin="2,16,0,8" />
+
+        <!-- 四套样式预览 -->
+        <Grid x:Name="StyleGrid" Grid.Row="2">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="*" />
+                <ColumnDefinition Width="12" />
+                <ColumnDefinition Width="*" />
+            </Grid.ColumnDefinitions>
+            <Grid.RowDefinitions>
+                <RowDefinition Height="Auto" />
+                <RowDefinition Height="12" />
+                <RowDefinition Height="Auto" />
+            </Grid.RowDefinitions>
+
+            <!-- A 双值 -->
+            <Border x:Name="CardDual" Grid.Row="0" Grid.Column="0" Style="{StaticResource PickCard}"
+                    Tag="Dual" MouseLeftButtonUp="OnStylePick">
+                <StackPanel>
+                    <TextBlock Text="双值" FontSize="13" FontWeight="Medium" />
+                    <TextBlock Text="适配器输入 + 电池功率，信息最全" FontSize="11" Margin="0,2,0,0"
+                               Foreground="{StaticResource MutedBrush}" />
+
+                    <Border Background="#F21B1B21" BorderBrush="#3C3C49" BorderThickness="1"
+                            CornerRadius="9" Padding="11,6" Margin="0,10,0,0" HorizontalAlignment="Left">
+                        <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                            <Ellipse Width="6" Height="6" Fill="{StaticResource AmberBrush}"
+                                     Margin="0,0,8,0" VerticalAlignment="Center" />
+                            <TextBlock Text="34" FontSize="13" FontWeight="Medium" />
+                            <TextBlock Text="W" FontSize="10" Margin="3,2,0,0"
+                                       Foreground="{StaticResource SubTextBrush}" VerticalAlignment="Center" />
+                            <TextBlock Text="输入" FontSize="11" Margin="5,1,0,0"
+                                       Foreground="{StaticResource MutedBrush}" />
+                            <Border Width="1" Height="11" Background="#2E2E38" Margin="9,0" />
+                            <TextBlock Text="12" FontSize="12" Foreground="{StaticResource RedBrush}" />
+                            <TextBlock Text="W" FontSize="10" Margin="3,2,0,0"
+                                       Foreground="{StaticResource SubTextBrush}" VerticalAlignment="Center" />
+                            <TextBlock Text="充电" FontSize="11" Margin="5,1,0,0"
+                                       Foreground="{StaticResource MutedBrush}" />
+                        </StackPanel>
+                    </Border>
+                </StackPanel>
+            </Border>
+
+            <!-- B 单值 -->
+            <Border x:Name="CardSingle" Grid.Row="0" Grid.Column="2" Style="{StaticResource PickCard}"
+                    Tag="Single" MouseLeftButtonUp="OnStylePick">
+                <StackPanel>
+                    <TextBlock Text="单值" FontSize="13" FontWeight="Medium" />
+                    <TextBlock Text="只显示一个主功率，占用宽度最小" FontSize="11" Margin="0,2,0,0"
+                               Foreground="{StaticResource MutedBrush}" />
+
+                    <Border Background="#F21B1B21" BorderBrush="#3C3C49" BorderThickness="1"
+                            CornerRadius="9" Padding="11,6" Margin="0,10,0,0" HorizontalAlignment="Left">
+                        <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                            <Ellipse Width="7" Height="7" Fill="{StaticResource AmberBrush}"
+                                     Margin="0,0,9,0" VerticalAlignment="Center" />
+                            <TextBlock Text="34" FontSize="17" FontWeight="Medium" />
+                            <TextBlock Text="W" FontSize="11" Margin="3,2,0,0"
+                                       Foreground="{StaticResource SubTextBrush}" />
+                            <TextBlock Text="输入" FontSize="11" Margin="7,1,0,0"
+                                       Foreground="{StaticResource MutedBrush}" />
+                        </StackPanel>
+                    </Border>
+                </StackPanel>
+            </Border>
+
+            <!-- C 三值 -->
+            <Border x:Name="CardTriple" Grid.Row="2" Grid.Column="0" Style="{StaticResource PickCard}"
+                    Tag="Triple" MouseLeftButtonUp="OnStylePick">
+                <StackPanel>
+                    <TextBlock Text="三值" FontSize="13" FontWeight="Medium" />
+                    <TextBlock Text="输入功率 + 电池电压 + 电池电流" FontSize="11" Margin="0,2,0,0"
+                               Foreground="{StaticResource MutedBrush}" />
+
+                    <Border Background="#F21B1B21" BorderBrush="#3C3C49" BorderThickness="1"
+                            CornerRadius="9" Padding="11,6" Margin="0,10,0,0" HorizontalAlignment="Left">
+                        <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                            <Ellipse Width="6" Height="6" Fill="{StaticResource AmberBrush}"
+                                     Margin="0,0,8,0" VerticalAlignment="Center" />
+                            <TextBlock Text="34W" FontSize="12" FontWeight="Medium" />
+                            <TextBlock Text="输入" FontSize="10" Margin="4,1,0,0"
+                                       Foreground="{StaticResource MutedBrush}" />
+                            <Border Width="1" Height="10" Background="#2E2E38" Margin="8,0" />
+                            <TextBlock Text="17.1" FontSize="12" />
+                            <TextBlock Text="V" FontSize="10" Margin="3,1,0,0"
+                                       Foreground="{StaticResource MutedBrush}" />
+                            <Border Width="1" Height="10" Background="#2E2E38" Margin="8,0" />
+                            <TextBlock Text="0.72" FontSize="12" />
+                            <TextBlock Text="A" FontSize="10" Margin="3,1,0,0"
+                                       Foreground="{StaticResource MutedBrush}" />
+                        </StackPanel>
+                    </Border>
+                </StackPanel>
+            </Border>
+
+            <!-- D 双行 -->
+            <Border x:Name="CardStacked" Grid.Row="2" Grid.Column="2" Style="{StaticResource PickCard}"
+                    Tag="Stacked" MouseLeftButtonUp="OnStylePick">
+                <StackPanel>
+                    <TextBlock Text="双行" FontSize="13" FontWeight="Medium" />
+                    <TextBlock Text="上行输入功率，下行电池功率与电量" FontSize="11" Margin="0,2,0,0"
+                               Foreground="{StaticResource MutedBrush}" />
+
+                    <Border Background="#F21B1B21" BorderBrush="#3C3C49" BorderThickness="1"
+                            CornerRadius="9" Padding="11,6" Margin="0,10,0,0" HorizontalAlignment="Left">
+                        <StackPanel>
+                            <StackPanel Orientation="Horizontal">
+                                <Ellipse Width="6" Height="6" Fill="{StaticResource AmberBrush}"
+                                         Margin="0,0,7,0" VerticalAlignment="Center" />
+                                <TextBlock Text="输入" FontSize="10" Margin="0,1,0,0"
+                                           Foreground="{StaticResource MutedBrush}" VerticalAlignment="Center" />
+                                <TextBlock Text="34 W" FontSize="14" FontWeight="Medium" Margin="6,0,0,0" />
+                            </StackPanel>
+                            <StackPanel Orientation="Horizontal" Margin="13,2,0,0">
+                                <TextBlock Text="12 W" FontSize="11" Foreground="{StaticResource RedBrush}" />
+                                <TextBlock Text="充电" FontSize="10" Margin="5,1,0,0"
+                                           Foreground="{StaticResource MutedBrush}" />
+                                <TextBlock Text="78%" FontSize="10" Margin="8,1,0,0"
+                                           Foreground="{StaticResource MutedBrush}" />
+                            </StackPanel>
+                        </StackPanel>
+                    </Border>
+                </StackPanel>
+            </Border>
+        </Grid>
+
+        <!-- 底部 -->
+        <Grid Grid.Row="4" Margin="0,14,0,0">
+            <TextBlock Text="预览使用示例数值，实际显示为当前实时读数"
+                       FontSize="11" VerticalAlignment="Center"
+                       Foreground="{StaticResource MutedBrush}" />
+            <Button x:Name="CloseButton" Content="关闭" HorizontalAlignment="Right"
+                    Style="{StaticResource FlatButton}" Padding="18,5" Focusable="False"
+                    IsCancel="True" Click="OnCloseClick" />
+        </Grid>
+    </Grid>
+    </ScrollViewer>
+</Window>

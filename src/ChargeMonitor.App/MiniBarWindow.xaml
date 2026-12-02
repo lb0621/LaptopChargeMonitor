@@ -1,0 +1,107 @@
+<Window x:Class="ChargeMonitor.App.MiniBarWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        WindowStyle="None"
+        AllowsTransparency="True"
+        Background="Transparent"
+        Topmost="True"
+        ShowInTaskbar="False"
+        ShowActivated="False"
+        SizeToContent="WidthAndHeight"
+        ResizeMode="NoResize"
+        WindowStartupLocation="Manual"
+        UseLayoutRounding="True"
+        MouseLeftButtonDown="OnMouseLeftButtonDown"
+        MouseLeftButtonUp="OnMouseLeftButtonUp"
+        MouseMove="OnMouseMove"
+        MouseRightButtonUp="OnMouseRightButtonUp">
+
+    <Border CornerRadius="9"
+            Background="#F21B1B21"
+            BorderBrush="#3C3C49"
+            BorderThickness="1"
+            Padding="11,6">
+        <Grid>
+
+            <!-- A 双值：适配器输入 + 电池功率 -->
+            <StackPanel x:Name="DualPanel" Orientation="Horizontal" VerticalAlignment="Center">
+                <Ellipse x:Name="DualDot" Width="6" Height="6" Fill="{StaticResource AmberBrush}"
+                         Margin="0,0,8,0" VerticalAlignment="Center" />
+                <TextBlock x:Name="PrimaryText" Text="—" FontSize="13" FontWeight="Medium"
+                           VerticalAlignment="Center" />
+                <TextBlock x:Name="PrimaryUnit" Text="W" FontSize="10" Margin="3,2,0,0"
+                           Foreground="{StaticResource SubTextBrush}" VerticalAlignment="Center" />
+                <TextBlock x:Name="PrimaryLabel" Text="输入" FontSize="11" Margin="5,1,0,0"
+                           Foreground="{StaticResource MutedBrush}" VerticalAlignment="Center" />
+                <Border Width="1" Height="11" Background="{StaticResource BorderBrush}"
+                        Margin="9,0" VerticalAlignment="Center" />
+                <TextBlock x:Name="SecondaryText" Text="—" FontSize="12" VerticalAlignment="Center" />
+                <TextBlock x:Name="SecondaryUnit" Text="W" FontSize="10" Margin="3,2,0,0"
+                           Foreground="{StaticResource SubTextBrush}" VerticalAlignment="Center" />
+                <TextBlock x:Name="SecondaryLabel" Text="电池" FontSize="11" Margin="5,1,0,0"
+                           Foreground="{StaticResource MutedBrush}" VerticalAlignment="Center" />
+            </StackPanel>
+
+            <!-- B 单值：只留一个主功率，宽度最省 -->
+            <StackPanel x:Name="SinglePanel" Orientation="Horizontal" VerticalAlignment="Center"
+                        Visibility="Collapsed">
+                <Ellipse x:Name="SingleDot" Width="7" Height="7" Fill="{StaticResource AmberBrush}"
+                         Margin="0,0,9,0" VerticalAlignment="Center" />
+                <TextBlock x:Name="SingleValue" Text="—" FontSize="17" FontWeight="Medium"
+                           VerticalAlignment="Center" />
+                <TextBlock x:Name="SingleUnit" Text="W" FontSize="11" Margin="3,2,0,0"
+                           Foreground="{StaticResource SubTextBrush}" VerticalAlignment="Center" />
+                <TextBlock x:Name="SingleLabel" Text="输入" FontSize="11" Margin="7,1,0,0"
+                           Foreground="{StaticResource MutedBrush}" VerticalAlignment="Center" />
+            </StackPanel>
+
+            <!-- C 三值：输入功率 + 电池电压 + 电池电流 -->
+            <StackPanel x:Name="TriplePanel" Orientation="Horizontal" VerticalAlignment="Center"
+                        Visibility="Collapsed">
+                <Ellipse x:Name="TripleDot" Width="6" Height="6" Fill="{StaticResource AmberBrush}"
+                         Margin="0,0,8,0" VerticalAlignment="Center" />
+
+                <TextBlock x:Name="Triple1Value" Text="—" FontSize="12" FontWeight="Medium"
+                           VerticalAlignment="Center" />
+                <TextBlock x:Name="Triple1Label" Text="输入" FontSize="10" Margin="4,1,0,0"
+                           Foreground="{StaticResource MutedBrush}" VerticalAlignment="Center" />
+
+                <Border Width="1" Height="10" Background="{StaticResource BorderBrush}"
+                        Margin="8,0" VerticalAlignment="Center" />
+
+                <TextBlock x:Name="Triple2Value" Text="—" FontSize="12" VerticalAlignment="Center" />
+                <TextBlock Text="V" FontSize="10" Margin="3,1,0,0"
+                           Foreground="{StaticResource MutedBrush}" VerticalAlignment="Center" />
+
+                <Border Width="1" Height="10" Background="{StaticResource BorderBrush}"
+                        Margin="8,0" VerticalAlignment="Center" />
+
+                <TextBlock x:Name="Triple3Value" Text="—" FontSize="12" VerticalAlignment="Center" />
+                <TextBlock Text="A" FontSize="10" Margin="3,1,0,0"
+                           Foreground="{StaticResource MutedBrush}" VerticalAlignment="Center" />
+            </StackPanel>
+
+            <!-- D 双行：第一行输入功率，第二行电池功率与电量 -->
+            <StackPanel x:Name="StackedPanel" VerticalAlignment="Center" Visibility="Collapsed">
+                <StackPanel Orientation="Horizontal">
+                    <Ellipse x:Name="StackedDot" Width="6" Height="6" Fill="{StaticResource AmberBrush}"
+                             Margin="0,0,7,0" VerticalAlignment="Center" />
+                    <TextBlock x:Name="StackedTitle" Text="输入" FontSize="10"
+                               Foreground="{StaticResource MutedBrush}" VerticalAlignment="Center"
+                               Margin="0,1,0,0" />
+                    <TextBlock x:Name="StackedPrimary" Text="—" FontSize="14" FontWeight="Medium"
+                               Margin="6,0,0,0" VerticalAlignment="Center" />
+                </StackPanel>
+
+                <StackPanel Orientation="Horizontal" Margin="13,2,0,0">
+                    <TextBlock x:Name="StackedSecondary" Text="—" FontSize="11"
+                               VerticalAlignment="Center" />
+                    <TextBlock x:Name="StackedLabel" Text="电池" FontSize="10" Margin="5,1,0,0"
+                               Foreground="{StaticResource MutedBrush}" VerticalAlignment="Center" />
+                    <TextBlock x:Name="StackedSoc" Text="" FontSize="10" Margin="8,1,0,0"
+                               Foreground="{StaticResource MutedBrush}" VerticalAlignment="Center" />
+                </StackPanel>
+            </StackPanel>
+        </Grid>
+    </Border>
+</Window>

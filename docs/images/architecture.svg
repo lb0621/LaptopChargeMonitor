@@ -1,0 +1,174 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="980" height="666" viewBox="0 0 980 666" role="img" aria-label="ChargeMonitor 分层架构图">
+  <defs>
+    <marker id="ar" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto">
+      <path d="M0,0 L6,3 L0,6 z" fill="#9AA3AF"/>
+    </marker>
+    <style>
+      .t  { font-family: "Segoe UI", "Microsoft YaHei", "PingFang SC", sans-serif; }
+      .name { font-size: 12.5px; font-weight: 600; fill: #1F2328; }
+      .sub  { font-size: 10.5px; fill: #6B7280; }
+      .band { font-size: 12px; font-weight: 600; fill: #6B7280; letter-spacing: 0.4px; }
+      .note { font-size: 11px; fill: #8A919C; }
+      .pill { font-size: 11.5px; fill: #4B5563; }
+    </style>
+  </defs>
+
+  <rect x="0" y="0" width="980" height="666" rx="14" fill="#FBFBFC"/>
+
+  <text class="t" x="32" y="40" font-size="21" font-weight="700" fill="#14181D">ChargeMonitor · 分层架构</text>
+  <text class="t" x="32" y="62" font-size="12.5" fill="#6B7280">上层只依赖数据模型，硬件细节全部收敛在 Interop 层。.NET 8 / WPF，四个项目单向依赖。</text>
+
+  <!-- ============ 表现层 ============ -->
+  <rect x="32" y="80" width="916" height="88" rx="10" fill="#F5F6F8" stroke="#E6E8EC"/>
+  <rect x="32" y="80" width="4" height="88" rx="2" fill="#6B7280"/>
+  <text class="t band" x="46" y="97">表现层 · ChargeMonitor.App（WPF / MVVM-lite）</text>
+
+  <!-- row of 6 -->
+  <g>
+    <rect x="32" y="106" width="144" height="52" rx="8" fill="#FFFFFF" stroke="#D9DDE4"/>
+    <text class="t name" x="44" y="128">MainWindow</text>
+    <text class="t sub" x="44" y="145">三卡片 + 趋势图</text>
+
+    <rect x="186" y="106" width="144" height="52" rx="8" fill="#FFFFFF" stroke="#D9DDE4"/>
+    <text class="t name" x="198" y="128">MiniBarWindow</text>
+    <text class="t sub" x="198" y="145">右下角 · 四种样式</text>
+
+    <rect x="340" y="106" width="144" height="52" rx="8" fill="#FFFFFF" stroke="#D9DDE4"/>
+    <text class="t name" x="352" y="128">MiniBarSettings</text>
+    <text class="t sub" x="352" y="145">样式预览 · 开关</text>
+
+    <rect x="494" y="106" width="144" height="52" rx="8" fill="#FFFFFF" stroke="#D9DDE4"/>
+    <text class="t name" x="506" y="128">CalibrationWindow</text>
+    <text class="t sub" x="506" y="145">充电器 / 电池校准</text>
+
+    <rect x="648" y="106" width="144" height="52" rx="8" fill="#FFFFFF" stroke="#D9DDE4"/>
+    <text class="t name" x="660" y="128">TrayService</text>
+    <text class="t sub" x="660" y="145">托盘菜单 + 数字图标</text>
+
+    <rect x="802" y="106" width="144" height="52" rx="8" fill="#FFFFFF" stroke="#D9DDE4"/>
+    <text class="t name" x="814" y="128">App.xaml.cs</text>
+    <text class="t sub" x="814" y="145">单实例 · 诊断参数</text>
+  </g>
+
+  <line x1="489" y1="170" x2="489" y2="192" stroke="#9AA3AF" stroke-width="1.4" marker-end="url(#ar)"/>
+  <text class="t note" x="501" y="188">Read() → PowerSnapshot</text>
+
+  <!-- ============ 采集编排 ============ -->
+  <rect x="32" y="196" width="916" height="88" rx="10" fill="#F5F6F8" stroke="#E6E8EC"/>
+  <rect x="32" y="196" width="4" height="88" rx="2" fill="#C08329"/>
+  <text class="t band" x="46" y="213">采集编排 · ChargeMonitor.Sources（估算发生在这里）</text>
+
+  <g>
+    <rect x="32" y="222" width="175" height="52" rx="8" fill="#FFFDF7" stroke="#D8BE8A" stroke-width="1.4"/>
+    <text class="t name" x="44" y="244">PowerPipeline</text>
+    <text class="t sub" x="44" y="261">取数 · 估算 · 平滑</text>
+
+    <rect x="217" y="222" width="175" height="52" rx="8" fill="#FFFFFF" stroke="#D9DDE4"/>
+    <text class="t name" x="229" y="244">BatterySource</text>
+    <text class="t sub" x="229" y="261">电池功率 · 充放电状态</text>
+
+    <rect x="402" y="222" width="175" height="52" rx="8" fill="#FFFFFF" stroke="#D9DDE4"/>
+    <text class="t name" x="414" y="244">CpuPowerSource</text>
+    <text class="t sub" x="414" y="261">RAPL 封装功耗 · 预热</text>
+
+    <rect x="587" y="222" width="175" height="52" rx="8" fill="#FFFFFF" stroke="#D9DDE4"/>
+    <text class="t name" x="599" y="244">CpuLoadGenerator</text>
+    <text class="t sub" x="599" y="261">固定 0/30/60/85% 档位</text>
+
+    <rect x="772" y="222" width="175" height="52" rx="8" fill="#FFFFFF" stroke="#D9DDE4"/>
+    <text class="t name" x="784" y="244">CapabilityProbe</text>
+    <text class="t sub" x="784" y="261">探测哪些读数可用</text>
+  </g>
+
+  <line x1="489" y1="286" x2="489" y2="308" stroke="#9AA3AF" stroke-width="1.4" marker-end="url(#ar)"/>
+  <text class="t note" x="501" y="304">快照 / 校准系数</text>
+
+  <!-- ============ 领域模型 ============ -->
+  <rect x="32" y="312" width="916" height="88" rx="10" fill="#F5F6F8" stroke="#E6E8EC"/>
+  <rect x="32" y="312" width="4" height="88" rx="2" fill="#2B8577"/>
+  <text class="t band" x="46" y="329">领域模型 · ChargeMonitor.Core（无第三方依赖，可单独测试）</text>
+
+  <g>
+    <rect x="32" y="338" width="144" height="52" rx="8" fill="#FFFFFF" stroke="#D9DDE4"/>
+    <text class="t name" x="44" y="360">PowerSnapshot</text>
+    <text class="t sub" x="44" y="377">一次采样的不可变快照</text>
+
+    <rect x="186" y="338" width="144" height="52" rx="8" fill="#FFFFFF" stroke="#D9DDE4"/>
+    <text class="t name" x="198" y="360">SamplingScheduler</text>
+    <text class="t sub" x="198" y="377">采样节拍 · 暂停恢复</text>
+
+    <rect x="340" y="338" width="144" height="52" rx="8" fill="#FFFFFF" stroke="#D9DDE4"/>
+    <text class="t name" x="352" y="360">HistoryBuffer</text>
+    <text class="t sub" x="352" y="377">1 小时环形缓冲</text>
+
+    <rect x="494" y="338" width="144" height="52" rx="8" fill="#FFFFFF" stroke="#D9DDE4"/>
+    <text class="t name" x="506" y="360">SettingsStore</text>
+    <text class="t sub" x="506" y="377">JSON 配置 · 原子写入</text>
+
+    <rect x="648" y="338" width="144" height="52" rx="8" fill="#FFFFFF" stroke="#D9DDE4"/>
+    <text class="t name" x="660" y="360">CsvExporter</text>
+    <text class="t sub" x="660" y="377">按起止时间命名</text>
+
+    <rect x="802" y="338" width="144" height="52" rx="8" fill="#FFFFFF" stroke="#D9DDE4"/>
+    <text class="t name" x="814" y="360">Calibration</text>
+    <text class="t sub" x="814" y="377">系数模型 · 最小二乘</text>
+  </g>
+
+  <line x1="489" y1="402" x2="489" y2="424" stroke="#9AA3AF" stroke-width="1.4" marker-end="url(#ar)"/>
+  <text class="t note" x="501" y="420">P/Invoke（由 Sources 直接调用）</text>
+
+  <!-- ============ 原生互操作 ============ -->
+  <rect x="32" y="428" width="916" height="88" rx="10" fill="#F5F6F8" stroke="#E6E8EC"/>
+  <rect x="32" y="428" width="4" height="88" rx="2" fill="#5B6B8C"/>
+  <text class="t band" x="46" y="445">原生互操作 · ChargeMonitor.Interop（P/Invoke 与 unsafe 全部在此）</text>
+
+  <g>
+    <rect x="32" y="454" width="144" height="52" rx="8" fill="#FFFFFF" stroke="#D9DDE4"/>
+    <text class="t name" x="44" y="476">BatteryDevice</text>
+    <text class="t sub" x="44" y="493">IOCTL 电池查询</text>
+
+    <rect x="186" y="454" width="144" height="52" rx="8" fill="#FFFFFF" stroke="#D9DDE4"/>
+    <text class="t name" x="198" y="476">PdhCounter</text>
+    <text class="t sub" x="198" y="493">性能计数器原始值</text>
+
+    <rect x="340" y="454" width="144" height="52" rx="8" fill="#FFFFFF" stroke="#D9DDE4"/>
+    <text class="t name" x="352" y="476">PowerEventWatcher</text>
+    <text class="t sub" x="352" y="493">电源 / 电量变化事件</text>
+
+    <rect x="494" y="454" width="144" height="52" rx="8" fill="#FFFFFF" stroke="#D9DDE4"/>
+    <text class="t name" x="506" y="476">BrightnessSensor</text>
+    <text class="t sub" x="506" y="493">DDC/CI + WMI 回退</text>
+
+    <rect x="648" y="454" width="144" height="52" rx="8" fill="#FFFFFF" stroke="#D9DDE4"/>
+    <text class="t name" x="660" y="476">UsbTopology</text>
+    <text class="t sub" x="660" y="493">USB 拓扑（诊断用）</text>
+
+    <rect x="802" y="454" width="144" height="52" rx="8" fill="#FFFFFF" stroke="#D9DDE4"/>
+    <text class="t name" x="814" y="476">TrayIcon</text>
+    <text class="t sub" x="814" y="493">GDI 位图直接绘制</text>
+  </g>
+
+  <!-- ============ OS ============ -->
+  <rect x="32" y="546" width="916" height="62" rx="10" fill="#F0F1F4" stroke="#DFE2E8" stroke-dasharray="4 3"/>
+  <text class="t band" x="46" y="566">Windows 系统接口</text>
+
+  <g>
+    <rect x="44" y="574" width="172" height="26" rx="13" fill="#FFFFFF" stroke="#D9DDE4"/>
+    <text class="t pill" x="130" y="591" text-anchor="middle">电池类驱动</text>
+
+    <rect x="224" y="574" width="172" height="26" rx="13" fill="#FFFFFF" stroke="#D9DDE4"/>
+    <text class="t pill" x="310" y="591" text-anchor="middle">PDH 性能计数器</text>
+
+    <rect x="404" y="574" width="172" height="26" rx="13" fill="#FFFFFF" stroke="#D9DDE4"/>
+    <text class="t pill" x="490" y="591" text-anchor="middle">电源广播</text>
+
+    <rect x="584" y="574" width="172" height="26" rx="13" fill="#FFFFFF" stroke="#D9DDE4"/>
+    <text class="t pill" x="670" y="591" text-anchor="middle">显示器 DDC/CI</text>
+
+    <rect x="764" y="574" width="172" height="26" rx="13" fill="#FFFFFF" stroke="#D9DDE4"/>
+    <text class="t pill" x="850" y="591" text-anchor="middle">Win32 GDI / Shell</text>
+  </g>
+
+  <text class="t note" x="32" y="634">依赖方向：App → Sources → Interop；Core 不依赖任何项目，被 App 与 Sources 同时引用。</text>
+  <text class="t note" x="32" y="650">NativeMethods.cs 集中声明所有 P/Invoke；WindowChrome.cs 处理无边框窗口的命中测试与拖拽。</text>
+</svg>
