@@ -19,9 +19,8 @@
 </p>
 
 <p align="center">
-  <a href="https://github.com/lb0621/LaptopChargeMonitor/releases/latest"><b>⬇ 下载最新版 · 免安装，解压即用</b></a>
-  &nbsp;|&nbsp;
-  <a href="https://github.com/lb0621/LaptopChargeMonitor/releases/latest"><b>一键安装包 65 MB（不需要 .NET）</b></a>
+  <a href="https://github.com/lb0621/LaptopChargeMonitor/releases/latest"><b>⬇ 下载最新版 · 免安装，解压即用</b></a><br>
+  自包含版 65 MB（不需要装 .NET） · 轻量版 0.3 MB（需 .NET 8 运行时）
 </p>
 
 <p align="center">

@@ -19,7 +19,8 @@
 </p>
 
 <p align="center">
-  <a href="https://github.com/lb0621/LaptopChargeMonitor/releases/latest"><b>⬇ Download the latest build — no installer, unzip and run</b></a>
+  <a href="https://github.com/lb0621/LaptopChargeMonitor/releases/latest"><b>⬇ Download the latest build — no installer, unzip and run</b></a><br>
+  Portable 65 MB (no .NET needed) · Lite 0.3 MB (needs .NET 8 Desktop Runtime)
 </p>
 
 <p align="center">
