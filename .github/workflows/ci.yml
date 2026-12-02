@@ -34,19 +34,36 @@ jobs:
         with:
           dotnet-version: "8.0.x"
 
-      # Portable build: no .NET runtime needed on the target machine
-      - name: Publish self-contained
+      # Portable: bundles the .NET runtime, runs on a clean Windows box
+      - name: Publish portable (self-contained)
         run: >
           dotnet publish src/ChargeMonitor.App/ChargeMonitor.App.csproj
           -c Release -r win-x64 --self-contained true
           -p:PublishSingleFile=true
           -p:IncludeNativeLibrariesForSelfExtract=true
-          -o out
+          -p:DebugType=none
+          -o out/portable
+
+      # Lite: needs .NET 8 Desktop Runtime, but only a few hundred KB
+      - name: Publish lite (framework-dependent)
+        run: >
+          dotnet publish src/ChargeMonitor.App/ChargeMonitor.App.csproj
+          -c Release -r win-x64 --self-contained false
+          -p:PublishSingleFile=true
+          -p:DebugType=none
+          -o out/lite
 
       - name: Package
-        run: Compress-Archive -Path out/ChargeMonitor.exe -DestinationPath ChargeMonitor-win-x64.zip
+        shell: pwsh
+        run: |
+          $tag = "${{ github.ref_name }}"
+          Compress-Archive -Path out/portable/ChargeMonitor.exe -DestinationPath "ChargeMonitor-$tag-win-x64-portable.zip" -Force
+          Compress-Archive -Path out/lite/ChargeMonitor.exe     -DestinationPath "ChargeMonitor-$tag-win-x64-lite.zip"     -Force
+          Get-ChildItem *.zip | Select-Object Name, @{n='MB';e={[math]::Round($_.Length/1MB,2)}}
 
       - uses: softprops/action-gh-release@v2
         with:
-          files: ChargeMonitor-win-x64.zip
+          files: |
+            ChargeMonitor-*-portable.zip
+            ChargeMonitor-*-lite.zip
           generate_release_notes: true

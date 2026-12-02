@@ -13,9 +13,13 @@
   <img alt="platform" src="https://img.shields.io/badge/platform-Windows%2010%20%2F%2011-0078D4?logo=windows&logoColor=white">
   <img alt="dotnet" src="https://img.shields.io/badge/.NET-8.0-512BD4?logo=dotnet&logoColor=white">
   <img alt="wpf" src="https://img.shields.io/badge/UI-WPF-2F6FEB">
-  <img alt="size" src="https://img.shields.io/badge/single--file-~450%20KB-4FD1A5">
+  <img alt="download" src="https://img.shields.io/badge/download-65%20MB%20%2F%20450%20KB-4FD1A5">
   <a href="https://github.com/lb0621/LaptopChargeMonitor/actions/workflows/ci.yml"><img alt="build" src="https://github.com/lb0621/LaptopChargeMonitor/actions/workflows/ci.yml/badge.svg"></a>
   <img alt="license" src="https://img.shields.io/badge/license-MIT-3DA639">
+</p>
+
+<p align="center">
+  <a href="https://github.com/lb0621/LaptopChargeMonitor/releases/latest"><b>⬇ Download the latest build — no installer, unzip and run</b></a>
 </p>
 
 <p align="center">
@@ -30,6 +34,7 @@
 - [Features](#features)
 - [Screenshots](#screenshots)
 - [Architecture](#architecture)
+- [Download and install](#download-and-install)
 - [Build and run](#build-and-run)
 - [Usage](#usage)
   - [Main window](#main-window)
@@ -178,6 +183,38 @@ The DC model is then converted to the adapter side with `P_usbc = P_dc / η` (η
 
 > Built-in solver self-tests: `--dctest` feeds samples generated from a known 9.5 W / 1.02 model and recovers 9.34 W / 1.028 (RMS 0.38 W) with η ≈ 0.910; `--caltest` recovers all four coefficients from five points with RMS 0.04.
 
+## Download and install
+
+Skip the build: grab a prebuilt exe from [**Releases**](https://github.com/lb0621/LaptopChargeMonitor/releases/latest). Both packages run exactly the same app — they only differ in how the .NET runtime is delivered.
+
+| Pick | File | Size | .NET runtime needed | Who it is for |
+|---|---|---|---|---|
+| **Recommended** | `ChargeMonitor-v1.0.1-win-x64-portable.zip` | ~65 MB | **No** | Almost everyone. Unzip, double-click, done — copy it to another PC and it still runs |
+| Lite | `ChargeMonitor-v1.0.1-win-x64-lite.zip` | ~450 KB | [.NET 8 Desktop Runtime](https://dotnet.microsoft.com/download/dotnet/8.0) | Machines that already have the runtime (mostly developers) |
+
+> Both unzip to the **same** `ChargeMonitor.exe` — same features, same settings file, same data format. You can switch between them at any time.
+
+The `dist/ChargeMonitor.exe` in this repo is the same **lite** build, shipped unzipped so you can click it directly.
+
+### Install
+
+1. Unzip into a **fixed folder**, e.g. `D:\Tools\ChargeMonitor\`.
+   - Avoid `C:\Program Files` — the app needs no admin rights, and living there triggers a UAC prompt on every launch.
+   - Do not run it straight from inside the zip: it extracts to a temp folder and your settings are lost.
+2. Double-click `ChargeMonitor.exe`.
+3. The first launch may trigger *"Windows protected your PC"* — click **More info → Run anyway**. The exe is not code-signed, which is expected, not a virus.
+4. The main window opens and the app stays in the tray. **Closing the window only hides it**; quit from the tray menu.
+
+### Start with Windows (optional)
+
+Press `Win + R`, type `shell:startup`, then drop a **shortcut** to `ChargeMonitor.exe` into that folder. Do not put the exe itself there.
+
+### Uninstall
+
+1. Quit from the tray menu;
+2. Delete the folder you unzipped;
+3. Delete `%LOCALAPPDATA%\ChargeMonitor` — settings, calibration coefficients and history live there, so leaving it means your config survives a reinstall.
+
 ## Build and run
 
 ### Requirements
@@ -188,7 +225,7 @@ The DC model is then converted to the adapter side with `P_usbc = P_dc / η` (η
 
 ### Run without building
 
-A prebuilt single-file binary ships with the repo: [`dist/ChargeMonitor.exe`](dist/ChargeMonitor.exe). Double-click it — the machine still needs **.NET 8 Desktop Runtime**. To avoid that dependency, see *Publish a single file* below and switch `--self-contained` to `true`.
+A prebuilt lite binary ships with the repo: [`dist/ChargeMonitor.exe`](dist/ChargeMonitor.exe). It needs **.NET 8 Desktop Runtime**. For a machine without the runtime, use the portable package above.
 
 ### Build
 
@@ -217,13 +254,26 @@ src/ChargeMonitor.App/bin/Release/net8.0-windows/ChargeMonitor.exe
 
 ### Publish a single file
 
+**Lite** (needs .NET 8 Desktop Runtime on the target machine, ~450 KB):
+
 ```bash
 dotnet publish src/ChargeMonitor.App/ChargeMonitor.App.csproj \
   -c Release -r win-x64 --self-contained false \
   -p:PublishSingleFile=true -o dist
 ```
 
-The result is `dist/ChargeMonitor.exe` (~450 KB), no installer and no admin rights needed. If publishing silently leaves the old file in place, a running instance still holds `dist/*.exe` — close it and retry.
+**Portable** (runtime bundled, ~65 MB, runs on any x64 Windows):
+
+```bash
+dotnet publish src/ChargeMonitor.App/ChargeMonitor.App.csproj \
+  -c Release -r win-x64 --self-contained true \
+  -p:PublishSingleFile=true \
+  -p:IncludeNativeLibrariesForSelfExtract=true -o dist-portable
+```
+
+`IncludeNativeLibrariesForSelfExtract` is not optional: WPF ships native DLLs that must be embedded, otherwise the "single file" build leaves a pile of DLLs next to the exe.
+
+Neither needs an installer or admin rights. If publishing silently leaves the old file in place, a running instance still holds `dist/*.exe` — close it and retry.
 
 [`scripts/publish.ps1`](scripts/publish.ps1) folds the three steps — kill the old process, clear old output, publish — into one command for day-to-day iteration:
 

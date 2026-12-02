@@ -13,9 +13,15 @@
   <img alt="platform" src="https://img.shields.io/badge/platform-Windows%2010%20%2F%2011-0078D4?logo=windows&logoColor=white">
   <img alt="dotnet" src="https://img.shields.io/badge/.NET-8.0-512BD4?logo=dotnet&logoColor=white">
   <img alt="wpf" src="https://img.shields.io/badge/UI-WPF-2F6FEB">
-  <img alt="size" src="https://img.shields.io/badge/single--file-~450%20KB-4FD1A5">
+  <img alt="download" src="https://img.shields.io/badge/download-65%20MB%20%2F%20450%20KB-4FD1A5">
   <a href="https://github.com/lb0621/LaptopChargeMonitor/actions/workflows/ci.yml"><img alt="build" src="https://github.com/lb0621/LaptopChargeMonitor/actions/workflows/ci.yml/badge.svg"></a>
   <img alt="license" src="https://img.shields.io/badge/license-MIT-3DA639">
+</p>
+
+<p align="center">
+  <a href="https://github.com/lb0621/LaptopChargeMonitor/releases/latest"><b>⬇ 下载最新版 · 免安装，解压即用</b></a>
+  &nbsp;|&nbsp;
+  <a href="https://github.com/lb0621/LaptopChargeMonitor/releases/latest"><b>一键安装包 65 MB（不需要 .NET）</b></a>
 </p>
 
 <p align="center">
@@ -30,6 +36,7 @@
 - [主要功能](#主要功能)
 - [界面预览](#界面预览)
 - [整体架构](#整体架构)
+- [下载与安装](#下载与安装)
 - [编译与运行](#编译与运行)
 - [使用说明](#使用说明)
   - [主界面](#主界面)
@@ -179,6 +186,38 @@ P_dc = b_dc + k_dc · P_cpu
 
 > 内置的回归自检：`--dctest` 用真值 9.5 W / 1.02 造样本，解出 9.34 W / 1.028（RMS 0.38 W），η 反算 0.910；`--caltest` 5 点还原 4 个系数，RMS 0.04。
 
+## 下载与安装
+
+不想自己编译的话，直接去 [**Releases**](https://github.com/lb0621/LaptopChargeMonitor/releases/latest) 下现成的 exe。两个包功能完全一样，只是打包方式不同：
+
+| 下载哪个 | 文件名 | 大小 | 需要 .NET 运行时吗 | 适合谁 |
+|---|---|---|---|---|
+| **推荐** | `ChargeMonitor-v1.0.1-win-x64-portable.zip` | 约 65 MB | **不需要** | 绝大多数人。解压双击就能用，换机器拷走也能跑 |
+| 轻量 | `ChargeMonitor-v1.0.1-win-x64-lite.zip` | 约 450 KB | 需要 [.NET 8 Desktop Runtime](https://dotnet.microsoft.com/download/dotnet/8.0) | 机器上已经装过运行时的（开发者居多） |
+
+> 两个包解压出来都是**同一个** `ChargeMonitor.exe`，功能、配置、数据格式完全一致，随时可以互换。
+
+仓库里 `dist/ChargeMonitor.exe` 是同一份**轻量版**源码产物，只是没打包成 zip，方便直接点开下载。
+
+### 安装步骤
+
+1. 把 zip **解压到一个固定目录**，例如 `D:\Tools\ChargeMonitor\`。
+   - 别放 `C:\Program Files`：本程序不需要管理员权限，放那里每次启动都会被 UAC 拦。
+   - 别在压缩包里直接双击运行：会解压到临时目录，设置存不住。
+2. 双击 `ChargeMonitor.exe`。
+3. 首次运行 Windows 可能提示「Windows 已保护你的电脑」——点 **更多信息 → 仍要运行**。exe 没买代码签名证书，这是正常现象，不是病毒。
+4. 程序打开主窗口，同时常驻托盘。**关窗口不等于退出**，只是收到托盘；真退出用托盘图标右键 → 退出。
+
+### 开机自启（可选）
+
+`Win + R` 输入 `shell:startup` 回车，把 `ChargeMonitor.exe` 的**快捷方式**拖进打开的文件夹。不建议把 exe 本体拖进去。
+
+### 卸载
+
+1. 托盘右键退出程序；
+2. 删掉解压出来的文件夹；
+3. 删掉 `%LOCALAPPDATA%\ChargeMonitor`（设置、校准系数、历史记录都在这里，不删的话重装后配置还在）。
+
 ## 编译与运行
 
 ### 环境要求
@@ -189,7 +228,7 @@ P_dc = b_dc + k_dc · P_cpu
 
 ### 直接运行（不编译）
 
-仓库里已经放了一份编译好的单文件版本：[`dist/ChargeMonitor.exe`](dist/ChargeMonitor.exe)，下载后双击即可，前提是目标机装了 **.NET 8 Desktop Runtime**。不想装运行时的话，用下方「发布单文件」的命令把 `--self-contained false` 改成 `true`，就能得到一个完全独立的 exe。
+仓库里已经放了一份编译好的轻量版：[`dist/ChargeMonitor.exe`](dist/ChargeMonitor.exe)，下载后双击即可，前提是目标机装了 **.NET 8 Desktop Runtime**。不想装运行时就用上面 Release 里的 portable 包。
 
 ### 编译
 
@@ -218,13 +257,26 @@ src/ChargeMonitor.App/bin/Release/net8.0-windows/ChargeMonitor.exe
 
 ### 发布单文件
 
+**轻量版**（依赖目标机的 .NET 8 Desktop Runtime，约 450 KB）：
+
 ```bash
 dotnet publish src/ChargeMonitor.App/ChargeMonitor.App.csproj \
   -c Release -r win-x64 --self-contained false \
   -p:PublishSingleFile=true -o dist
 ```
 
-产物是 `dist/ChargeMonitor.exe`，约 450 KB，无需安装、无需管理员权限。若发布时报"文件被占用"，先关掉正在运行的实例再重试（`dist/*.exe` 被占用时 MSBuild 会静默跳过复制）。
+**自包含版**（把运行时打进 exe，约 65 MB，拷到任何 x64 Windows 都能直接跑）：
+
+```bash
+dotnet publish src/ChargeMonitor.App/ChargeMonitor.App.csproj \
+  -c Release -r win-x64 --self-contained true \
+  -p:PublishSingleFile=true \
+  -p:IncludeNativeLibrariesForSelfExtract=true -o dist-portable
+```
+
+`IncludeNativeLibrariesForSelfExtract` 不能省：WPF 依赖的原生 DLL 必须内嵌，否则打出来的"单文件"旁边还会掉一堆 dll。
+
+产物无需安装、无需管理员权限。若发布时报"文件被占用"，先关掉正在运行的实例再重试（`dist/*.exe` 被占用时 MSBuild 会静默跳过复制）。
 
 仓库里的 [`scripts/publish.ps1`](scripts/publish.ps1) 把"结束旧进程 → 清掉旧产物 → 发布"三步合成了一条命令，日常迭代直接用它：
 

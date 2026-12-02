@@ -11,6 +11,11 @@
     <RootNamespace>ChargeMonitor.App</RootNamespace>
     <ApplicationHighDpiMode>PerMonitorV2</ApplicationHighDpiMode>
     <ApplicationIcon>Assets\app.ico</ApplicationIcon>
+    <Version>1.0.1</Version>
+    <AssemblyVersion>1.0.1.0</AssemblyVersion>
+    <FileVersion>1.0.1.0</FileVersion>
+    <Product>ChargeMonitor 笔记本充电监控</Product>
+    <Company>Li Bin</Company>
   </PropertyGroup>
 
   <ItemGroup>
