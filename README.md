@@ -190,10 +190,10 @@ P_dc = b_dc + k_dc · P_cpu
 
 不想自己编译的话，直接去 [**Releases**](https://github.com/lb0621/LaptopChargeMonitor/releases/latest) 下现成的 exe。两个包功能完全一样，只是打包方式不同：
 
-| 下载哪个 | 文件名 | 大小 | 需要 .NET 运行时吗 | 适合谁 |
-|---|---|---|---|---|
-| **推荐** | `ChargeMonitor-v1.0.1-win-x64-portable.zip` | 约 65 MB | **不需要** | 绝大多数人。解压双击就能用，换机器拷走也能跑 |
-| 轻量 | `ChargeMonitor-v1.0.1-win-x64-lite.zip` | 约 450 KB | 需要 [.NET 8 Desktop Runtime](https://dotnet.microsoft.com/download/dotnet/8.0) | 机器上已经装过运行时的（开发者居多） |
+| 包 | 大小 | 需要 .NET 运行时吗 | 适合谁 |
+|---|---|---|---|
+| **推荐 · portable**<br>`ChargeMonitor-v1.0.1-win-x64-portable.zip` | 约 65 MB | **不需要** | 绝大多数人。解压双击就能用，换台机器拷走也能跑 |
+| 轻量 · lite<br>`ChargeMonitor-v1.0.1-win-x64-lite.zip` | 约 0.24 MB<br>（解压后 450 KB） | 需要 [.NET 8 Desktop Runtime](https://dotnet.microsoft.com/download/dotnet/8.0) | 机器上已经装过运行时的（开发者居多） |
 
 > 两个包解压出来都是**同一个** `ChargeMonitor.exe`，功能、配置、数据格式完全一致，随时可以互换。
 
@@ -201,9 +201,7 @@ P_dc = b_dc + k_dc · P_cpu
 
 ### 安装步骤
 
-1. 把 zip **解压到一个固定目录**，例如 `D:\Tools\ChargeMonitor\`。
-   - 别放 `C:\Program Files`：本程序不需要管理员权限，放那里每次启动都会被 UAC 拦。
-   - 别在压缩包里直接双击运行：会解压到临时目录，设置存不住。
+1. 把 zip **解压到一个固定目录**，例如 `D:\Tools\ChargeMonitor\`。别放 `C:\Program Files`（本程序不需要管理员权限，放那儿每次启动都会被 UAC 拦），也别在压缩包里直接双击（会解压到临时目录，设置存不住）。
 2. 双击 `ChargeMonitor.exe`。
 3. 首次运行 Windows 可能提示「Windows 已保护你的电脑」——点 **更多信息 → 仍要运行**。exe 没买代码签名证书，这是正常现象，不是病毒。
 4. 程序打开主窗口，同时常驻托盘。**关窗口不等于退出**，只是收到托盘；真退出用托盘图标右键 → 退出。

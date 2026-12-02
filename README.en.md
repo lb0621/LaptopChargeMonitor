@@ -187,10 +187,10 @@ The DC model is then converted to the adapter side with `P_usbc = P_dc / η` (η
 
 Skip the build: grab a prebuilt exe from [**Releases**](https://github.com/lb0621/LaptopChargeMonitor/releases/latest). Both packages run exactly the same app — they only differ in how the .NET runtime is delivered.
 
-| Pick | File | Size | .NET runtime needed | Who it is for |
-|---|---|---|---|---|
-| **Recommended** | `ChargeMonitor-v1.0.1-win-x64-portable.zip` | ~65 MB | **No** | Almost everyone. Unzip, double-click, done — copy it to another PC and it still runs |
-| Lite | `ChargeMonitor-v1.0.1-win-x64-lite.zip` | ~450 KB | [.NET 8 Desktop Runtime](https://dotnet.microsoft.com/download/dotnet/8.0) | Machines that already have the runtime (mostly developers) |
+| Package | Size | .NET runtime needed | Who it is for |
+|---|---|---|---|
+| **Recommended · portable**<br>`ChargeMonitor-v1.0.1-win-x64-portable.zip` | ~65 MB | **No** | Almost everyone. Unzip, double-click, done — copy it to another PC and it still runs |
+| Lite<br>`ChargeMonitor-v1.0.1-win-x64-lite.zip` | ~0.24 MB<br>(450 KB unzipped) | [.NET 8 Desktop Runtime](https://dotnet.microsoft.com/download/dotnet/8.0) | Machines that already have the runtime (mostly developers) |
 
 > Both unzip to the **same** `ChargeMonitor.exe` — same features, same settings file, same data format. You can switch between them at any time.
 
@@ -198,9 +198,7 @@ The `dist/ChargeMonitor.exe` in this repo is the same **lite** build, shipped un
 
 ### Install
 
-1. Unzip into a **fixed folder**, e.g. `D:\Tools\ChargeMonitor\`.
-   - Avoid `C:\Program Files` — the app needs no admin rights, and living there triggers a UAC prompt on every launch.
-   - Do not run it straight from inside the zip: it extracts to a temp folder and your settings are lost.
+1. Unzip into a **fixed folder**, e.g. `D:\Tools\ChargeMonitor\`. Avoid `C:\Program Files` (the app needs no admin rights, and living there triggers a UAC prompt on every launch) and never run it straight from inside the zip (it extracts to a temp folder and your settings are lost).
 2. Double-click `ChargeMonitor.exe`.
 3. The first launch may trigger *"Windows protected your PC"* — click **More info → Run anyway**. The exe is not code-signed, which is expected, not a virus.
 4. The main window opens and the app stays in the tray. **Closing the window only hides it**; quit from the tray menu.
